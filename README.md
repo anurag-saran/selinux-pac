@@ -78,6 +78,22 @@ Every command takes `--dry-run` (print what would run, change nothing) and `-v`.
 - Policy for a vendor-covered app needs `--force "reason"`, and the reason goes on the pull request.
 - `enforce` needs a change ticket. `--break-glass "reason"` skips the soak gate and records why.
 
+## The book
+
+*SELinux for Developers and Administrators* is a full manual built from this repository. It starts with one denial and ends with a reviewed module in production.
+
+```bash
+make book          # build the HTML into site/
+make book-serve    # read it at http://127.0.0.1:8080
+make book-check    # check every link, anchor and repository path
+```
+
+Sources live in [`book/`](book/). The rules for a chapter are in [book/AUTHORING.md](book/AUTHORING.md). `make check` runs `book-check`.
+
+## Who wrote what
+
+`@anurag-saran` started the project and writes the running parts: the generator, the policy source, Ansible, packaging, and CI. `@baristahaus` wrote the book and the tooling that builds it. Both sides used a coding agent. [AUTHORS.md](AUTHORS.md) names the split and the commit counts.
+
 ## Docs
 
 | Read | For |
@@ -85,6 +101,7 @@ Every command takes `--dry-run` (print what would run, change nothing) and `-v`.
 | [docs/sepac.md](docs/sepac.md) | Every command, the manifest, the files on each host |
 | [docs/shipping.md](docs/shipping.md) | QA → pull request → RPM → canary → soak → enforce → rollback, and a denial after ship |
 | [docs/demo.md](docs/demo.md) | The customer demo, command by command (`bash lab/demo_present.sh`) |
+| [book/](book/) | The manual: 25 chapters and three appendices |
 | [docs/guides/](docs/guides/README.md) | SELinux training ([101](docs/guides/101-CONCEPTS.md) concepts → [102](docs/guides/102-COMMANDS.md) commands → [103](docs/guides/103-CONFIG-FILES.md) config files → [104](docs/guides/104-HAND-BUILT-MODULE.md) a module by hand), the two-host lab, testing, and the engine scripts behind sepac |
 
 ## Repository
@@ -99,3 +116,4 @@ Every command takes `--dry-run` (print what would run, change nothing) and `-v`.
 | `lab/` | The demos and their apps (`lab/apps/`), VM setup for the two-host lab |
 | `tests/` | `make test`: offline tests and fixtures, no SELinux host needed |
 | `docs/` | The three pages above, and `docs/guides/` |
+| `book/`, `tools/book/` | The manual sources and its standard-library builder |

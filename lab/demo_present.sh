@@ -412,7 +412,7 @@ part4_enforce() {
     present_cmd "sepac status shopapi" run \
         "Host Enforcing · Module shopapi 1.0.1, matches the repo build · Domain shopapi_t enforcing · Labels ok"
     tlab_checkpoint "Enforcing. Every known endpoint passes. The host never left Enforcing."
-    echo -e "${TLAB_DIM}# What runs next: sepac build → publish (signed RPMs), sepac canary, soak, enforce, rollback.${TLAB_NC}"
+    echo -e "${TLAB_DIM}# Next: sepac build, publish, canary, soak, enforce, rollback.${TLAB_NC}"
     echo -e "${TLAB_DIM}# The two-host demo (bash lab/demo_e2e_mac.sh) shows them live.${TLAB_NC}"
     tlab_pause
 }

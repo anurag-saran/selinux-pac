@@ -4,11 +4,15 @@
 VENV ?= .venv
 PYTHON := $(VENV)/bin/python
 PIP := $(VENV)/bin/pip
+# The book builder uses only the standard library, so `make book` works
+# before `make deps` has created the virtual environment.
+BOOK_PYTHON ?= python3
 
 .PHONY: help deps test check lint fixtures test-smoke test-static test-manifest \
 	test-rpm test-forbidden test-version test-fixtures test-blast-radius \
 	lint-shell lint-yaml lint-ansible integration-compile integration-semantics \
-	training-lab demo-bootstrap vm-check install-cli
+	training-lab demo-bootstrap vm-check install-cli \
+	book book-check book-lint book-serve
 
 help: ## List targets (default)
 	@echo "SELinux demo — common targets:"
@@ -25,7 +29,7 @@ deps: ## Install Python deps into .venv (works where system pip is blocked)
 test: deps test-fixtures test-static test-smoke ## Offline health check (no SELinux host required)
 	@echo "make test OK"
 
-check: test lint ## Full repo health: offline tests + linters when installed
+check: test lint book-check ## Full repo health: offline tests + linters + book links
 
 fixtures: test-fixtures ## Deterministic + payments + blast-radius fixture suites only
 
@@ -102,6 +106,21 @@ integration-blast-radius: ## Blast-radius with live sesearch (CI / rhel-dev)
 
 training-lab: ## Dry-run the customer talk (no SELinux required)
 	bash lab/demo_present.sh --dry-run --profile customer --no-type --auto
+
+book: ## Build the HTML manual into site/ (tools/book/build.py)
+	$(BOOK_PYTHON) tools/book/build.py
+
+book-check: ## Validate the manual: links, anchors, repo paths, chapter shape
+	$(BOOK_PYTHON) tools/book/build.py --check
+
+book-lint: ## book-check, then the prose rules of book/AUTHORING.md (a hit fails the run)
+	$(BOOK_PYTHON) tools/book/build.py --lint-prose --strict
+
+BOOK_HOST ?= 127.0.0.1
+BOOK_PORT ?= 8080
+
+book-serve: ## Build and serve (BOOK_HOST=0.0.0.0 BOOK_PORT=9000; BOOK_REPO/BOOK_BRANCH for a fork)
+	$(BOOK_PYTHON) tools/book/build.py --check --serve $(BOOK_PORT) --host $(BOOK_HOST)
 
 demo-bootstrap: ## Stand up App A/B + shopapi on RHEL (idempotent; not for macOS)
 	bash lab/demo_bootstrap.sh

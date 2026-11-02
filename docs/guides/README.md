@@ -2,6 +2,8 @@
 
 The main docs are [sepac.md](../sepac.md), [shipping.md](../shipping.md) and [demo.md](../demo.md). These pages go deeper: SELinux itself, the two-host lab, how the repo is tested, and the scripts behind sepac.
 
+The long-form manual is [the book](../../book/index.md): 25 chapters and three appendices, built from this repository. Run `make book-serve` to read it, and `make book-check` to check every link. Writers start at [book/AUTHORING.md](../../book/AUTHORING.md).
+
 ## Learn SELinux (no sepac needed)
 
 | Guide | What it covers |

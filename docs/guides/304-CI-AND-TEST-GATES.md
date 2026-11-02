@@ -1,6 +1,6 @@
 # 304 — CI and test gates (team review)
 
-Shareable detail behind the **“A working tool”** metrics: **106 / 15 / 10 / 4**.  
+Shareable detail behind the **“A working tool”** metrics: **113 / 15 / 10 / 4**.  
 Same story as Stage 2 in the pitch: **CI checks the compiled policy, not just the text.**
 
 Related: [303 — Testing](303-TESTING.md), [sepac.md](../sepac.md) (`check` / `generate`), [shipping.md](../shipping.md).
@@ -11,14 +11,14 @@ Related: [303 — Testing](303-TESTING.md), [sepac.md](../sepac.md) (`check` / `
 
 | # | Slide title | One-line meaning | Source |
 |--:|-------------|------------------|--------|
-| **106** | Smoke tests on every pull request | `make test`, offline — no SELinux host needed | [`tests/smoke_test.py`](../../tests/smoke_test.py) |
+| **113** | Smoke tests on every pull request | `make test`, offline — no SELinux host needed | [`tests/smoke_test.py`](../../tests/smoke_test.py) |
 | **15** | Bypass attempts rejected in CI | CI **compiles** each hostile module and rejects it | [`tests/fixtures/compiled-bypasses/`](../../tests/fixtures/compiled-bypasses/) |
 | **10** | Generator verdicts | Pinned by **16** golden fixtures: logs in, verdicts out | [`tests/fixtures/deterministic/`](../../tests/fixtures/deterministic/) |
 | **4** | CI checks to require | Stable job names for branch protection | [`.github/workflows/selinux-policy-ci.yml`](../../.github/workflows/selinux-policy-ci.yml) |
 
 **Slide examples — what each number stands for in practice**
 
-### 106 — smoke tests (`make test`, offline)
+### 113 — smoke tests (`make test`, offline)
 
 From the deck / covered in the suite:
 
@@ -62,7 +62,7 @@ From the deck:
 | **`forbidden-patterns`** | Fast text checks: wildcards, `shadow_t`, `bin_t` execute, paths outside the app |
 | **`compiled-policy`** | Builds the module on CentOS Stream 9 and queries it with `sesearch` / `seinfo` |
 | **`version-consistency`** | The module version matches `policy_version.txt` |
-| **`offline-tests`** | Golden fixtures for every generator verdict, plus the **106** smoke tests |
+| **`offline-tests`** | Golden fixtures for every generator verdict, plus the **113** smoke tests |
 
 **Also on the Stage 2 slide:** a **code owner** must approve changes to policy, playbooks, packaging, and the house rules ([`.github/CODEOWNERS`](../../.github/CODEOWNERS)).
 
@@ -73,7 +73,7 @@ From the deck:
 Numbers can grow; these are the current contract:
 
 ```bash
-# 106 smoke tests
+# 113 smoke tests
 python3 -c "import re; print(len(re.findall(r'^def test_', open('tests/smoke_test.py').read(), re.M)))"
 
 # 15 bypass fixtures (clean is the control, not a bypass)
@@ -99,7 +99,7 @@ These four job **names** are stable so branch protection can require them. They 
 
 | Job | Runner | What it proves | Pass means |
 |-----|--------|----------------|------------|
-| **`offline-tests`** | `ubuntu-latest` | `make test` — fixtures + **106 smoke tests** + static validators | Generator logic, CLI glue, PR assembly, soak helpers, demos dry-run, etc. did not regress |
+| **`offline-tests`** | `ubuntu-latest` | `make test` — fixtures + **113 smoke tests** + static validators | Generator logic, CLI glue, PR assembly, soak helpers, demos dry-run, etc. did not regress |
 | **`forbidden-patterns`** | `ubuntu-latest` | `validate_forbidden_patterns.sh` on `myapp`, `shopapi`, `payments` + `cli/policy_audit.py` | Source `.te` / audit: no wildcards, no forbidden targets, no raw `bin_t` execute without a reviewed manifest exception; dontaudit / path audit clean |
 | **`compiled-policy`** | CentOS Stream 9 (or `rhel9-utm`) | Compile real modules + **semantic** gate + **15 bypass** reject suite + AVC epoch window | Compiled policy matches house rules; each bypass is rejected with the expected message; a **clean** module is accepted |
 | **`version-consistency`** | `ubuntu-latest` | `validate_version_consistency.sh` | `policy_version.txt` matches `policy_module()` |
@@ -121,7 +121,7 @@ Without `selinux-policy-devel` on a laptop, sepac **skips** compile/semantics an
 
 ---
 
-## 2. The 106 smoke tests (detail)
+## 2. The 113 smoke tests (detail)
 
 **File:** [`tests/smoke_test.py`](../../tests/smoke_test.py)
 
@@ -140,7 +140,7 @@ Offline unit/integration tests for the toolchain. Categories (full names in the 
 | **Bypass contract** | Compiled-bypass fixtures exist and fail closed |
 | Gates / QA | `vm_check` PASS/FAIL; loaded `bypass_*` fails host-unchanged |
 
-**106** = count of `def test_*` today. It will grow when tests are added.
+**113** = count of `def test_*` today. It will grow when tests are added.
 
 ---
 
@@ -222,7 +222,7 @@ make test-fixtures
 
 ```text
 Developer laptop / PR
-  ├─ 106 smoke tests + 16 golden fixtures     → offline-tests
+  ├─ 113 smoke tests + 16 golden fixtures     → offline-tests
   ├─ Source forbidden patterns               → forbidden-patterns
   ├─ Compile + semantics + 15 bypass rejects → compiled-policy
   └─ Version SSOT                            → version-consistency
@@ -241,7 +241,7 @@ Production (shipping.md)
 
 ```bash
 make test                          # full offline suite
-make test-smoke                    # 106 only
+make test-smoke                    # 113 only
 make test-fixtures                 # generator goldens
 bash scripts/validate_forbidden_patterns.sh selinux/shopapi --app shopapi
 sudo bash scripts/reject_compiled_bypasses.sh   # needs SELinux devel
